@@ -30,6 +30,9 @@ ZhiHub 是一个面向研发团队的知识平台：把**知识库**、**知识�
 
 首次运行前启动 Docker Desktop，并确认 `docker version` 可用。
 
+> 如果本机已有 Ollama 占用 `11434` 端口，在 `.env` 中设置 `OLLAMA_HOST_PORT=11435`。
+> 容器内部仍通过 `ollama:11434` 通信，只有宿主机访问端口会变化。
+
 ### 2. 启动后端与数据库
 
 ```bash
@@ -103,7 +106,8 @@ docs/              ADR 与设计文档
 - 备份脚本只写本地 `data/backups`，与数据同盘；外置盘/NAS/异地备份暂不处理。
 - 任务与通知表尚未实现，当前只有 Celery 骨架与 `ping` 任务。
 - 公开仓库已启用 `main` 分支保护、secret scanning / push protection、Dependabot 与 CodeQL；Actions 已固定到 commit SHA，由 Dependabot 持续更新。
-- 当前机器检测时 Docker daemon 未运行，Compose 只做了配置校验，尚未在本机完成容器启动验证。
+- 已完成 Docker Compose 全栈验证（2026-12-31）：镜像构建、迁移、7 服务健康、Nginx 反向代理、初始化/登录、审计链与锚点、Celery 任务、本地备份、重启后数据持久化；详见 `docs/runbooks/compose-verification.md`。
+- 尚未验证：Ollama 模型拉取与 CPU 推理基准、浏览器端完整 E2E、备份恢复演练。
 
 ## 文档
 

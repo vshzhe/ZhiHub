@@ -90,7 +90,11 @@ def bootstrap_admin(session: Session, payload: BootstrapRequest, meta: RequestMe
         role="admin",
         created_at=now,
     )
-    session.add_all([workspace, user, membership])
+    # Flush parents first. PostgreSQL enforces the membership foreign keys, and
+    # SQLAlchemy does not know the insert order without ORM relationships.
+    session.add_all([workspace, user])
+    session.flush()
+    session.add(membership)
     session.flush()
     append_audit(
         session,
