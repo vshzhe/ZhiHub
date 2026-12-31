@@ -102,7 +102,7 @@ docs/              ADR 与设计文档
 - 登录尚无失败次数限制、密码重置与 OIDC；适合本机单管理员场景，不要直接暴露到公网。
 - 备份脚本只写本地 `data/backups`，与数据同盘；外置盘/NAS/异地备份暂不处理。
 - 任务与通知表尚未实现，当前只有 Celery 骨架与 `ping` 任务。
-- GitHub Actions 的第三方 Action 目前使用主版本标签，待仓库启用后改为 commit SHA 并开启分支保护、secret scanning 与 Dependabot。
+- 公开仓库已启用 `main` 分支保护、secret scanning / push protection、Dependabot 与 CodeQL；Actions 已固定到 commit SHA，由 Dependabot 持续更新。
 - 当前机器检测时 Docker daemon 未运行，Compose 只做了配置校验，尚未在本机完成容器启动验证。
 
 ## 文档
