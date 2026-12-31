@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 from collections.abc import Generator
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import Depends, Request
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.pool import StaticPool
@@ -12,6 +12,14 @@ from sqlalchemy.pool import StaticPool
 
 class Base(DeclarativeBase):
     """Declarative base for all ORM models."""
+
+
+def _enable_sqlite_foreign_keys(dbapi_connection: Any, _connection_record: Any) -> None:
+    cursor = dbapi_connection.cursor()
+    try:
+        cursor.execute("PRAGMA foreign_keys=ON")
+    finally:
+        cursor.close()
 
 
 class Database:
@@ -30,6 +38,10 @@ class Database:
             if ":memory:" in url:
                 engine_kwargs["poolclass"] = StaticPool
         self.engine: Engine = create_engine(url, **engine_kwargs)
+        if url.startswith("sqlite"):
+            # SQLite ignores foreign keys unless enabled per connection. Enabling
+            # them makes local tests catch the same ordering bugs as PostgreSQL.
+            event.listen(self.engine, "connect", _enable_sqlite_foreign_keys)
         self.session_factory = sessionmaker(
             bind=self.engine,
             autoflush=False,
